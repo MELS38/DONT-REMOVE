@@ -1058,9 +1058,21 @@ function tFrontCameraLeak(){
 function tSystemLogBurst(){
   const lines=['[camd] front camera session started','[securityd] face model mismatch','[springboard] screenshot observer attached','[backboardd] touch anomaly detected','[restore] recovery attempt failed','[mediaremote] route changed unexpectedly','[privacy] sensor use hidden by app overlay','[thermalmonitord] localized heat at touch point'];
   const d=document.createElement('div');d.className='system-log-burst';
-  d.innerHTML=Array.from({length:14},(_,i)=>lines[(i+Math.floor(R(0,lines.length)))%lines.length]).join('<br>');
+  d.style.opacity='0';
+  d.style.transition='opacity .22s ease, transform .22s ease, filter .22s ease';
+  d.style.transform='translateY(6px)';
+  d.style.filter='brightness(1.35) blur(.35px)';
+  d.innerHTML=Array.from({length:Math.floor(R(8,12))},(_,i)=>lines[(i+Math.floor(R(0,lines.length)))%lines.length]).join('<br>');
   document.body.appendChild(d); maybeCorrupt(9);
-  return()=>d.remove();
+  requestAnimationFrame(()=>{d.style.opacity='1'; d.style.transform='translateY(0)'; d.style.filter='brightness(1) blur(0)';});
+  const life=R(950,1600);
+  const fade=setTimeout(()=>{
+    d.style.opacity='0';
+    d.style.transform='translateY(-4px)';
+    d.style.filter='brightness(1.55) blur(.8px)';
+  },life);
+  const kill=setTimeout(()=>d.remove(),life+240);
+  return()=>{clearTimeout(fade); clearTimeout(kill); d.remove();};
 }
 
 function tImpossibleHome(){
